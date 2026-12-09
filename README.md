@@ -4,6 +4,11 @@
 
 ---
 
+> [!IMPORTANT]
+> **Save Your Free Daily YouTube API Quota:** Keep the **YouTube Search Analysis** switch **OFF** (in the top bar of the extension popup, or by clicking **Off** on the YouTube search widget) during regular YouTube browsing. Every uncached YouTube search uses **102 units** out of Google's free 10,000 daily quota—turn the switch **ON** only when actively doing keyword research.
+
+---
+
 ## Architecture Overview
 
 The extension is split into three isolated Manifest V3 contexts that communicate exclusively through `chrome.runtime.sendMessage` and persist state in `chrome.storage.local`:
@@ -77,6 +82,7 @@ When you search on `https://www.youtube.com/results?search_query=...`, `content.
 - Clicking **Expand A–Z** queries `{query} a` through `{query} z` in throttled batches of 6 concurrent requests (`Promise.allSettled`), deduplicates results case-insensitively while preserving base suggestions first, and offers per-keyword **Copy** buttons plus **Copy All**.
 
 ### 3. YouTube Page Overlay & Rank Badges (`content.js`)
+- **YouTube Search ON/OFF Switch:** Toggle **YouTube Search Analysis** ON or OFF anytime from the top bar of the extension popup (or click **Off** directly on the YouTube search widget header) to pause automatic search analysis and use **0 daily API quota** during regular YouTube browsing.
 - **SPA Detection:** YouTube is a Single Page Application that changes pages without full browser reloads. `content.js` listens to `yt-navigate-finish`, `yt-page-data-updated`, and `popstate`, backed by a leading+trailing throttled `MutationObserver` and short post-navigation mount retries so updates are never starved by YouTube's continuous DOM activity.
 - **Closed Shadow DOM Widget:** Mounts at the top of the active `ytd-search:not([hidden])` right-hand `#secondary` column (automatically revealing `#secondary` or creating a matching right-hand column when YouTube leaves it empty). Closed Shadow DOM prevents any CSS collision with YouTube.
 - **Dark & Light Mode Sync:** Watches YouTube's `dark` attribute on `<html>`, opaque background luminance, and OS `prefers-color-scheme` changes to adapt themes automatically.
@@ -135,12 +141,18 @@ When you search on `https://www.youtube.com/results?search_query=...`, `content.
 
 ## API Quota & Caching Notes
 
+> [!TIP]
+> **Recommended Best Practice:** Leave **YouTube Search Analysis** switched **OFF** when you are just watching or browsing YouTube normally. When switched **OFF**, the extension uses **0 YouTube API quota units** on YouTube searches while still letting you use **Rank**, **Optimize**, **Tags**, and **Saved** on demand.
+
 Google provides **10,000 free YouTube Data API v3 quota units per day** per project:
+- **YouTube Search Analysis (OFF):** 0 units
 - **Validate API Key:** 1 unit
 - **Keyword Analysis (uncached):** 102 units (100 for `search` + 1 for `videos` + 1 for `channels`)
 - **Keyword Analysis (cached < 24h):** 0 units
 - **Rank Check (Top 50):** 100 units (plus 1 unit if resolving a `@handle`)
 - **Video SEO Optimizer:** 1 unit for video metadata (plus 0 units if the focus keyword is cached < 24h, or 100 units for optional top-10 competitor title patterns; gracefully degrades to autocomplete-only if quota is exceeded)
+- **Keywords (`#`) & Tags Generator (Standard):** 0 units (uses live YouTube Autocomplete)
+- **Keywords (`#`) & Tags Generator (Deep Niche Scan):** 101 units (mines top-ranking competitor video tags)
 - **Autocomplete & Expand A–Z:** 0 units (uses Google Suggest, not YouTube Data API)
 
 If your daily quota is exhausted (`HTTP 403 quotaExceeded`), the extension displays a clear notice while continuing to serve cached analyses and free autocomplete suggestions.
