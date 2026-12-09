@@ -1,6 +1,6 @@
 # YT Keyword & Rank Tracker
 
-**YT Keyword & Rank Tracker** is a Free to use all in one Youtube SEO tool for new youtube channels. Generate Keywords and Tags, Rank Videos, Find video video opportunities, Optimize Titles and descriptions for Organic Search Engine reach. It's Manifest V3 Chrome Extension built with vanilla JavaScript, HTML, and CSS that helps YouTube creators analyze keyword opportunity scores, discover long-tail autocomplete keywords, and track exact video or channel search rankings directly on YouTube.
+**YT Keyword & Rank Tracker** is a Free to use all in one Youtube SEO tool for new youtube channels. Generate Keywords and Tags, Rank Videos, Find ranking opportunities, Optimize Titles and descriptions for Organic Search Engine reach. It's Manifest V3 Chrome Extension built with vanilla JavaScript, HTML, and CSS that helps YouTube creators analyze keyword opportunity scores, discover long-tail autocomplete keywords, and track exact video or channel search rankings directly on YouTube.
 
 ---
 
