@@ -127,7 +127,7 @@ When you search on `https://www.youtube.com/results?search_query=...`, `content.
 
 ### 10. Support Creator with PayPal
 - Accessible via the sticky **♥ Support Creator** button at the bottom of the extension popup.
-- Opens your official PayPal Hosted Button checkout (`https://www.paypal.com/ncp/payment/E3QWVPYPEY9DA`) directly in a new tab—no backend server required and 100% Manifest V3 CSP compliant (zero remote scripts loaded inside the extension).
+- Opens your official PayPal Hosted Button checkout directly in a new tab—no backend server required and 100% Manifest V3 CSP compliant (zero remote scripts loaded inside the extension).
 - A standalone branded web page embedding the PayPal Hosted Button SDK snippet is also included at `docs/support.html` for optional GitHub Pages hosting alongside `docs/privacy.html`.
 
 ---
