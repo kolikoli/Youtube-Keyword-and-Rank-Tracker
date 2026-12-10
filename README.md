@@ -1,8 +1,6 @@
 # YT Keyword & Rank Tracker
 
-**YT Keyword & Rank Tracker** is a Free to use all in one Youtube SEO tool for new youtube channels. Generate Keywords and Tags, Rank Videos, Find ranking opportunities, Optimize Titles and descriptions for Organic Search Engine reach. It's Manifest V3 Chrome Extension built with vanilla JavaScript, HTML, and CSS that helps YouTube creators analyze keyword opportunity scores, discover long-tail autocomplete keywords, and track exact video or channel search rankings directly on YouTube.
-
----
+**All in One AI Powered YouTube Suite** — a Manifest V3 Chrome Extension built with vanilla JavaScript, HTML, and CSS that helps YouTube creators analyze keyword opportunity scores, discover long-tail autocomplete keywords, track Top-50 search rankings, rewrite video titles & descriptions with Gemini AI, generate high-reach `#keywords` and Studio tags, and craft high-CTR thumbnail prompts for `gemini.google.com`.
 
 > [!IMPORTANT]
 > **Save Your Free Daily YouTube API Quota:** Keep the **YouTube Search Analysis** switch **OFF** (in the top bar of the extension popup, or by clicking **Off** on the YouTube search widget) during regular YouTube browsing. Every uncached YouTube search uses **102 units** out of Google's free 10,000 daily quota—turn the switch **ON** only when actively doing keyword research.
@@ -47,9 +45,9 @@ flowchart LR
 | `manifest.json` | Manifest V3 declaration (`storage`, `activeTab`, scoped host permissions, service worker, popup action, `document_idle` content script). |
 | `background.js` | Stateless MV3 service worker handling all network requests, Opportunity Score calculations, 24-hour keyword caching, rank pagination, and API error mapping. |
 | `content.js` | YouTube SPA navigation observer (`yt-navigate-finish`, `yt-page-data-updated`, `popstate`, and throttled `MutationObserver`), closed Shadow DOM sidebar widget injector, Dark/Light theme synchronizer, and `requestAnimationFrame`-batched rank badge annotator. |
-| `popup/popup.html` | Accessible 4-tab popup markup (`Rank`, `Optimize`, `Tags`, `Saved`) plus animated header Gear Settings icon, with zero inline scripts or event handlers. |
-| `popup/popup.css` | Light/Dark theme-aware styling (`prefers-color-scheme`) for the 430px extension popup. |
-| `popup/popup.js` | Popup controller managing header Gear Settings, API key validation, active-tab pre-fill, on-demand rank checking, video title/description SEO optimization, high-reach `#keywords` & comma-separated tags generation, saved keyword filtering, and RFC-4180 CSV export. |
+| `popup/popup.html` | Accessible 5-tab popup markup (`Rank`, `Optimize`, `Tags`, `Thumb`, `Saved`) plus header Info (`i`) guide icon, animated Gear Settings icon, and YouTube Search ON/OFF bar. |
+| `popup/popup.css` | Light/Dark theme-aware styling (`prefers-color-scheme`) for the 450px extension popup. |
+| `popup/popup.js` | Popup controller managing YouTube & Gemini API key settings, search ON/OFF switch, active-tab pre-fill, rank tracking, AI-enhanced SEO optimization, `#keywords` & tags generation, AI High-CTR Thumbnail Prompt Architect for `gemini.google.com`, saved keywords, and RFC-4180 CSV export. |
 | `icons/` | PNG extension icons (`16x16`, `48x48`, `128x128`) and vector source (`icon.svg`). |
 | `docs/` | Static GitHub Pages-ready `privacy.html` and `support.html` (embedded PayPal Hosted Button). |
 
@@ -92,7 +90,7 @@ When you search on `https://www.youtube.com/results?search_query=...`, `content.
 - Accessible in the popup's **Rank Tracker** tab.
 - Accepts a full YouTube video URL (`watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/live/`), raw 11-character video ID, channel ID (`UC...`), channel URL, or `@handle`.
 - If given a `@handle`, resolves it to a canonical Channel ID via `youtube/v3/channels?forHandle=...` (1 quota unit).
-- Paginates `youtube/v3/search` using `nextPageToken` up to **50 results max** to report the exact position (`#1`–`#50`) or `Not in top 50`, and stores the last 10 checks in `rankHistory`.
+- Paginates `youtube/v3/search` using `nextPageToken` up to **50 results max** to report the exact position (`#1`–`#50`) or `Not in top 50`, stores only the **10 most recent unique checks** in `rankHistory` (with automatic deduplication and a 1-click **Clear** button).
 
 ### 5. Video Title & Description SEO Optimizer (`OPTIMIZE_VIDEO`)
 - Accessible in the popup's **Optimize** tab (and auto-selected with your video URL pre-filled when opened on a YouTube video tab).
@@ -100,8 +98,8 @@ When you search on `https://www.youtube.com/results?search_query=...`, `content.
 - Fetches the video's current title, description, and tags (`youtube/v3/videos`, 1 unit), pulls live YouTube Autocomplete search phrases (0 units), and inspects top-10 competitor title patterns (reusing the 24h cache when available).
 - Produces:
   - **SEO Audit Score (0–100)** split across Title (50 pts) and Description (50 pts) with pass/improve checklists (character length, front-loaded keyword, CTR hook, opening 180-character search snippet, description depth, `0:00` Key Moments chapters, hashtag count, and autocomplete coverage).
-  - **3 Suggested Title Rewrites** (*Search-First*, *Long-Tail Intent*, *High-CTR Angle*) kept under 68 characters with one-click **Copy** buttons.
-  - **Description Search Checklist (`0–50`)** detailing exact pass/improve recommendations (opening 180-character search snippet, word depth, `0:00` Key Moments chapters, hashtag count, and related search phrase coverage).
+  - **3 Suggested Title Rewrites** (*Search-First*, *Curiosity / High-CTR*, *Long-Tail Intent*) kept under 68–70 characters with one-click **Copy** buttons — automatically upgraded with **Gemini AI** when a free Gemini API key is configured in Settings (gracefully falling back to the built-in SEO engine if no Gemini key is set).
+  - **Description Search Checklist (`0–50`) + AI Rewritten Description** detailing exact pass/improve recommendations (opening 180-character search snippet, word depth, `0:00` Key Moments chapters, hashtag count, and related search phrase coverage), plus a Gemini-crafted, human-sounding **AI Rewritten Description** built directly from your original description to cover every missing SEO element (with live word/character count and one-click **Copy Description**).
   - **Missing YouTube Search Terms** chips you can copy individually or all at once.
   - Persists your last optimization in `chrome.storage.local` so closing the popup to paste into YouTube Studio does not lose your suggestions.
 
@@ -113,11 +111,21 @@ When you search on `https://www.youtube.com/results?search_query=...`, `content.
   - **Recommended `#Keywords` (Hashtags):** Up to 15 niche-reach `#hashtags` (top 5 highlighted for video descriptions) with individual click-to-copy, **Copy Top 5**, and **Copy All #**.
   - **Comma-Separated Tags:** Packed cleanly under YouTube Studio's 500-character limit in an editable box with a live tag & character counter and one-click **Copy Tags**.
 
-### 7. Saved Keywords & CSV Export
-- Lists all cached keyword analyses from `chrome.storage.local` with instant text filtering and individual delete controls.
-- **Export CSV** builds an RFC-4180 escaped `.csv` file (with a UTF-8 BOM for clean Excel import) containing Keyword, Opportunity Score, Rating, Avg Views, Avg Subscribers, Top Video Age, Avg Views/Day, View-to-Sub Ratio, Videos Sampled, Timestamp, and Cache Freshness.
+### 7. AI High-CTR Thumbnail Prompt Architect (`GENERATE_THUMBNAIL_PROMPTS`)
+- Accessible in the popup's **Thumb** tab — works **100% on Google's Free Tier** (and even without a Gemini key using the built-in template engine).
+- Enter your video title or concept (or click **Use Active Tab** on any YouTube video/search page), choose a **Visual Style** (*High-CTR Creator*, *Tech / Clean Modern*, *Dramatic / Cinematic*, *Before vs. After*, *Minimal Bold*, *Gaming / Neon*) and **CTR Emotion / Hook** (*Curiosity*, *Shock*, *Urgency*, *Desire*, *Authority*, or *Auto*), optionally add bold 2–4 word text, and toggle *"I'll attach my own face or product photo inside gemini.google.com"* when you plan to drop your own photo into Gemini.
+- Uses Gemini's free text models to act as a YouTube CTR Art Director and engineer **3 distinct, A/B-testable concepts** (*Curiosity Gap*, *Bold Contrast*, *Pattern Interrupt*) — each with CTR psychology rationale, suggested bold text hook, 3-color contrast palette swatches, and a ready-to-paste `16:9` prompt tailored for free image generation on `gemini.google.com`.
+- Click **Copy & Open Gemini ↗** on any concept to copy the prompt and jump straight to `gemini.google.com/app`.
 
-### 8. Support Creator with PayPal
+### 8. Saved Keywords, Clear All & CSV Export
+- Lists all cached keyword analyses from `chrome.storage.local` with instant text filtering, individual delete controls, and a 1-click **Clear All** button.
+- **Export CSV** builds an RFC-4180 escaped `.csv` file (with a UTF-8 BOM for clean Excel import and formula-injection neutralization) containing Keyword, Opportunity Score, Rating, Avg Views, Avg Subscribers, Top Video Age, Avg Views/Day, View-to-Sub Ratio, Videos Sampled, Timestamp, and Cache Freshness.
+
+### 9. Built-In Info (`i`) Guide & Creator Contact
+- Accessible via the **`i`** icon in the top-right header next to Settings.
+- Provides a quick 7-step walkthrough for every feature, daily quota-saving tips, privacy overview, and a **Contact the Creator** card (`kawshalya.biz@gmail.com` with 1-click **Copy Email**).
+
+### 10. Support Creator with PayPal
 - Accessible via the sticky **♥ Support Creator** button at the bottom of the extension popup.
 - Opens your official PayPal Hosted Button checkout (`https://www.paypal.com/ncp/payment/E3QWVPYPEY9DA`) directly in a new tab—no backend server required and 100% Manifest V3 CSP compliant (zero remote scripts loaded inside the extension).
 - A standalone branded web page embedding the PayPal Hosted Button SDK snippet is also included at `docs/support.html` for optional GitHub Pages hosting alongside `docs/privacy.html`.
@@ -134,8 +142,9 @@ When you search on `https://www.youtube.com/results?search_query=...`, `content.
    - Open `chrome://extensions/` and enable **Developer mode** (top-right).
    - Click **Load unpacked** and select this project folder.
    - Pin **YT Keyword & Rank Tracker** to your Chrome toolbar.
-3. **Configure Your API Key:**
-   - Click the extension icon, click the **Gear (⚙)** icon in the top-right header, paste your API key, and click **Save & Validate Key** (verified with a lightweight 1-unit test call).
+3. **Configure Your API Keys:**
+   - Click the extension icon, click the **Gear (⚙)** icon in the top-right header, paste your **YouTube Data API v3** key, and click **Save & Validate Key** (verified with a lightweight 1-unit test call).
+   - *(Optional for AI Features)* Get a free **Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey), paste it in the **Gemini AI API Key** card inside Settings, and click **Save & Validate Key** to unlock AI-powered title & human-friendly description rewrites in **Optimize** and custom AI art-directed prompts in **Thumb** for `gemini.google.com`.
 
 ---
 
@@ -161,9 +170,13 @@ If your daily quota is exhausted (`HTTP 403 quotaExceeded`), the extension displ
 
 ## Privacy & Security
 
-- **Local-Only Storage:** Your API key, keyword cache, and rank history remain strictly inside your browser's `chrome.storage.local`.
-- **No Third-Party Servers:** Network requests go only to Google's official `www.googleapis.com` and `suggestqueries.google.com` endpoints.
-- **Strict Manifest V3 Compliance:** No inline scripts, no inline event handlers, no `eval()`, and no raw `innerHTML` injection of untrusted API data.
+- **Local-Only Storage:** Your API keys, 24-hour keyword cache, and top-10 rank history remain strictly inside your browser's `chrome.storage.local`.
+- **Official Google Endpoints Only:** Network requests go only to Google's official `www.googleapis.com`, `suggestqueries.google.com`, and (when a Gemini key is configured) `generativelanguage.googleapis.com` endpoints.
+- **Strict Input Validation & Manifest V3 Compliance:** Client-side and background-worker validation blocks HTML tags, scripts, dangerous URI schemes, SQL/code injection snippets, and malformed API keys. Zero inline scripts, zero inline event handlers, zero `eval()`, and zero `innerHTML`.
+
+## Contact
+
+Have feedback, feature ideas, or business inquiries? Email **kawshalya.biz@gmail.com**.
 
 ---
 
@@ -171,4 +184,3 @@ If your daily quota is exhausted (`HTTP 403 quotaExceeded`), the extension displ
 
 - **"Page Refresh Needed" after reloading the extension:** Whenever you reload an unpacked extension in `chrome://extensions/`, Chrome disconnects the old content script in already-open tabs. Click the **Refresh YouTube Tab** button in the widget or press `Cmd+R` / `F5`.
 - **Popup shows runtime unavailable:** Always open the popup from the Chrome Extensions toolbar icon rather than opening `popup/popup.html` directly as a local file.
-
