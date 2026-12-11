@@ -2,6 +2,9 @@
 
 **All in One AI Powered YouTube Suite** — a Manifest V3 Chrome Extension built with vanilla JavaScript, HTML, and CSS that helps YouTube creators analyze keyword opportunity scores, discover long-tail autocomplete keywords, track Top-50 search rankings, rewrite video titles & descriptions with Gemini AI, generate high-reach `#keywords` and Studio tags, and craft high-CTR thumbnail prompts for `gemini.google.com`.
 
+## Add to Chrome
+Click -> https://chromewebstore.google.com/detail/kbmpbggbagcdpjhcgkknaobbapjhocoe?utm_source=item-share-cb
+
 > [!IMPORTANT]
 > **Save Your Free Daily YouTube API Quota:** Keep the **YouTube Search Analysis** switch **OFF** (in the top bar of the extension popup, or by clicking **Off** on the YouTube search widget) during regular YouTube browsing. Every uncached YouTube search uses **102 units** out of Google's free 10,000 daily quota—turn the switch **ON** only when actively doing keyword research.
 
